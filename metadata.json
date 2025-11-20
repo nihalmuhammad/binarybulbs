@@ -1,0 +1,5 @@
+{
+  "name": "Binary Bulbs",
+  "description": "A tactile, interactive exploration of binary numbers using light bulbs to visualize bits, bytes, and base-2 mathematics.",
+  "requestFramePermissions": []
+}
