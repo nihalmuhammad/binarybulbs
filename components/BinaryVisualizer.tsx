@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { RefreshCcw, Bot, Star } from 'lucide-react';
 import Bulb from './Bulb';
 
@@ -7,15 +7,24 @@ const BinaryVisualizer: React.FC = () => {
   const [byteValue, setByteValue] = useState<number>(0);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [guideMessage, setGuideMessage] = useState<string>("Hi! I'm Bit. Click a light bulb to get started!");
+  
+  // Track first render to preserve the intro message
+  const isFirstRender = useRef(true);
 
   // Handle toggling a specific bit
   const toggleBit = (index: number) => {
-    setByteValue((prev) => {
-      const newValue = prev ^ (1 << index);
-      updateGuideMessage(newValue);
-      return newValue;
-    });
+    setByteValue((prev) => prev ^ (1 << index));
   };
+
+  // React to value changes to update the guide message
+  useEffect(() => {
+    // Skip the initial render to keep the welcome message
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    updateGuideMessage(byteValue);
+  }, [byteValue]);
 
   // Friendly messages based on state
   const updateGuideMessage = (val: number) => {
@@ -34,6 +43,7 @@ const BinaryVisualizer: React.FC = () => {
   const handleReset = () => {
     setIsAnimating(true);
     setByteValue(0);
+    // Manually update message in case value was already 0
     updateGuideMessage(0);
     setTimeout(() => setIsAnimating(false), 500);
   };
